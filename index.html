@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily HSE Observation Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .header {
+            border-bottom: 3px solid #333;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+        
+        .logo-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo-container {
+            width: 150px;
+            height: 80px;
+            border: 2px dashed #ddd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #f9f9f9;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .logo-container img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .logo-placeholder {
+            color: #999;
+            font-size: 12px;
+            text-align: center;
+            padding: 10px;
+        }
+        
+        .logo-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .logo-btn {
+            padding: 5px 10px;
+            font-size: 11px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .logo-upload-btn {
+            background: #3498db;
+            color: white;
+        }
+        
+        .logo-upload-btn:hover {
+            background: #2980b9;
+        }
+        
+        .logo-remove-btn {
+            background: #e74c3c;
+            color: white;
+        }
+        
+        .logo-remove-btn:hover {
+            background: #c0392b;
+        }
+        
+        .logo-lock-btn {
+            background: #95a5a6;
+            color: white;
+        }
+        
+        .logo-lock-btn:hover {
+            background: #7f8c8d;
+        }
+        
+        .logo-lock-btn.locked {
+            background: #27ae60;
+        }
+        
+        .header h1 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 10px;
+            text-align: center;
+            flex: 1;
+        }
+        
+        .header-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .header-info input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        .controls {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+        
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #229954;
+        }
+        
+        .table-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        
+        .observation-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 30px;
+            min-width: 1200px;
+        }
+        
+        .observation-table th {
+            background: #34495e;
+            color: white;
+            padding: 10px 6px;
+            text-align: left;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+        
+        .photo-upload {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .photo-preview {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 4px;
+            cursor: pointer;
+            border: 2px solid #ddd;
+        }
+        
+        .photo-preview:hover {
+            border-color: #3498db;
+        }
+        
+        .upload-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+        
+        .upload-btn:hover {
+            background: #2980b9;
+        }
+        
+        .remove-photo-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 9px;
+            margin-top: 3px;
+        }
+        
+        .remove-photo-btn:hover {
+            background: #c0392b;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.9);
+        }
+        
+        .modal-content {
+            margin: auto;
+            display: block;
+            max-width: 90%;
+            max-height: 90%;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .close-modal {
+            position: absolute;
+            top: 15px;
+            right: 35px;
+            color: #f1f1f1;
+            font-size: 40px;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 1001;
+        }
+        
+        .close-modal:hover {
+            color: #bbb;
+        }
+        
+        .observation-table td {
+            padding: 8px 6px;
+            border: 1px solid #ddd;
+            vertical-align: top;
+        }
+        
+        .observation-table tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        .observation-table input,
+        .observation-table textarea,
+        .observation-table select {
+            width: 100%;
+            padding: 6px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
+        }
+        
+        .observation-table textarea {
+            min-height: 60px;
+            resize: vertical;
+        }
+        
+        .delete-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 11px;
+            white-space: nowrap;
+        }
+        
+        .delete-btn:hover {
+            background: #c0392b;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #333;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .footer input {
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+            width: 100%;
+        }
+        
+        @media print {
+            .controls, .delete-btn, .upload-btn, .remove-photo-btn, .logo-controls {
+                display: none !important;
+            }
+            
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+                padding: 10px;
+                page-break-inside: avoid;
+            }
+            
+            .observation-table input,
+            .observation-table textarea,
+            .observation-table select {
+                border: none;
+                background: transparent;
+                padding: 2px;
+                font-size: 10px;
+            }
+            
+            .table-wrapper {
+                overflow: visible;
+            }
+            
+            .observation-table {
+                min-width: auto;
+                font-size: 9px;
+                page-break-inside: auto;
+            }
+            
+            .observation-table tr {
+                page-break-inside: avoid;
+                page-break-after: auto;
+            }
+            
+            .observation-table th,
+            .observation-table td {
+                padding: 4px 2px;
+                font-size: 9px;
+            }
+            
+            .photo-preview {
+                width: 60px;
+                height: 60px;
+                page-break-inside: avoid;
+            }
+            
+            .header {
+                page-break-after: avoid;
+            }
+            
+            .footer {
+                page-break-before: avoid;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+            
+            .header h1 {
+                font-size: 18px;
+            }
+            
+            .observation-table {
+                font-size: 10px;
+                min-width: 1000px;
+            }
+            
+            .observation-table th,
+            .observation-table td {
+                padding: 5px 3px;
+                font-size: 10px;
+            }
+            
+            .btn {
+                padding: 8px 12px;
+                font-size: 12px;
+            }
+            
+            .photo-preview {
+                width: 60px;
+                height: 60px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 16px;
+            }
+            
+            .logo-container {
+                width: 100px;
+                height: 60px;
+            }
+            
+            .observation-table {
+                min-width: 900px;
+                font-size: 9px;
+            }
+            
+            .btn {
+                padding: 6px 10px;
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-top">
+                <div class="logo-section">
+                    <div class="logo-container" id="logoContainer">
+                        <div class="logo-placeholder" id="logoPlaceholder">Company Logo</div>
+                        <img id="logoImage" style="display: none;" alt="Company Logo">
+                    </div>
+                    <div class="logo-controls">
+                        <button class="logo-btn logo-upload-btn" onclick="uploadLogo()" id="uploadLogoBtn">Upload Logo</button>
+                        <button class="logo-btn logo-remove-btn" onclick="removeLogo()" id="removeLogoBtn" style="display: none;">Remove</button>
+                        <button class="logo-btn logo-lock-btn" onclick="toggleLogoLock()" id="lockLogoBtn">
+                            <span id="lockIcon">🔓</span> Lock
+                        </button>
+                    </div>
+                </div>
+                <h1>DAILY HSE OBSERVATION REPORT</h1>
+            </div>
+            <div class="header-info">
+                <input type="text" id="siteName" placeholder="Site Name" value="Construction of academic buildings for faculty of technology, North campus Delhi university">
+                <input type="date" id="reportDate">
+                <input type="text" id="companyName" placeholder="Company Name" value="Kamladityya Construction Pvt Ltd">
+            </div>
+        </div>
+        
+        <div class="controls">
+            <button class="btn btn-primary" onclick="addObservation()">+ Add Observation</button>
+            <button class="btn btn-success" onclick="exportToExcel()">Export to Excel</button>
+            <button class="btn btn-success" onclick="exportToPDF()">Export to PDF</button>
+            <button class="btn btn-success" onclick="exportToJSON()">Export to JSON</button>
+            <button class="btn btn-primary" onclick="importFromJSON()">Import Data</button>
+            <button class="btn btn-success" onclick="window.print()">Print Report</button>
+            <button class="btn btn-primary" onclick="clearAllData()">Clear All Data</button>
+        </div>
+        
+        <div class="table-wrapper">
+            <table class="observation-table" id="observationTable">
+                <thead>
+                    <tr>
+                        <th style="width: 70px;">Date</th>
+                        <th style="width: 150px;">Observation</th>
+                        <th style="width: 100px;">Evidence Photo</th>
+                        <th style="width: 120px;">Responsible Engineer</th>
+                        <th style="width: 120px;">Location</th>
+                        <th style="width: 150px;">Corrective Action</th>
+                        <th style="width: 100px;">Action Photo</th>
+                        <th style="width: 80px;">Severity</th>
+                        <th style="width: 70px;">Target Date</th>
+                        <th style="width: 70px;">Status</th>
+                        <th style="width: 60px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="observationBody">
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <div>
+                <label><strong>Reported by (HSE Officer):</strong></label>
+                <input type="text" id="hseOfficer" placeholder="Name" value="Faizal">
+            </div>
+            <div>
+                <label><strong>Position:</strong></label>
+                <input type="text" id="position" placeholder="Position" value="HSE Officer">
+            </div>
+            <div>
+                <label><strong>Date:</strong></label>
+                <input type="date" id="signatureDate">
+            </div>
+        </div>
+    </div>
+    
+    <input type="file" id="fileInput" accept=".json" style="display: none;">
+    <input type="file" id="logoInput" accept="image/*" style="display: none;">
+    
+    <!-- Load SheetJS library for Excel export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    
+    <!-- Load html2pdf library for PDF export -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <!-- Modal for viewing photos -->
+    <div id="photoModal" class="modal" onclick="closeModal()">
+        <span class="close-modal">&times;</span>
+        <img class="modal-content" id="modalImage">
+    </div>
+    
+    <script>
+        let observations = [];
+        let logoLocked = false;
+        
+        // Load data from localStorage on page load
+        function loadFromLocalStorage() {
+            const saved = localStorage.getItem('hseReportData');
+            if (saved) {
+                try {
+                    const data = JSON.parse(saved);
+                    document.getElementById('siteName').value = data.siteName || '';
+                    document.getElementById('reportDate').value = data.reportDate || new Date().toISOString().split('T')[0];
+                    document.getElementById('companyName').value = data.companyName || '';
+                    document.getElementById('hseOfficer').value = data.hseOfficer || '';
+                    document.getElementById('position').value = data.position || '';
+                    document.getElementById('signatureDate').value = data.signatureDate || new Date().toISOString().split('T')[0];
+                    observations = data.observations || [];
+                } catch (e) {
+                    console.error('Error loading data:', e);
+                }
+            }
+            
+            // Load logo separately (locked)
+            const savedLogo = localStorage.getItem('hseCompanyLogo');
+            const logoLockedState = localStorage.getItem('hseLogoLocked');
+            
+            if (savedLogo) {
+                document.getElementById('logoImage').src = savedLogo;
+                document.getElementById('logoImage').style.display = 'block';
+                document.getElementById('logoPlaceholder').style.display = 'none';
+                document.getElementById('removeLogoBtn').style.display = 'inline-block';
+            }
+            
+            if (logoLockedState === 'true') {
+                logoLocked = true;
+                document.getElementById('lockLogoBtn').classList.add('locked');
+                document.getElementById('lockIcon').textContent = '🔒';
+                document.getElementById('uploadLogoBtn').disabled = true;
+                document.getElementById('uploadLogoBtn').style.opacity = '0.5';
+            }
+        }
+        
+        // Save data to localStorage
+        function saveToLocalStorage() {
+            const data = {
+                siteName: document.getElementById('siteName').value,
+                reportDate: document.getElementById('reportDate').value,
+                companyName: document.getElementById('companyName').value,
+                hseOfficer: document.getElementById('hseOfficer').value,
+                position: document.getElementById('position').value,
+                signatureDate: document.getElementById('signatureDate').value,
+                observations: observations
+            };
+            localStorage.setItem('hseReportData', JSON.stringify(data));
+        }
+        
+        function renderTable() {
+            const tbody = document.getElementById('observationBody');
+            tbody.innerHTML = '';
+            
+            observations.forEach((obs, index) => {
+                const row = tbody.insertRow();
+                row.innerHTML = `
+                    <td><input type="date" value="${obs.date}" onchange="updateObservation(${index}, 'date', this.value)"></td>
+                    <td><textarea onchange="updateObservation(${index}, 'observation', this.value)">${obs.observation}</textarea></td>
+                    <td>
+                        <div class="photo-upload">
+                            ${obs.evidencePhoto ? `
+                                <img src="${obs.evidencePhoto}" class="photo-preview" onclick="viewPhoto('${obs.evidencePhoto}')" alt="Evidence">
+                                <button class="remove-photo-btn" onclick="removePhoto(${index}, 'evidencePhoto')">Remove</button>
+                            ` : `
+                                <button class="upload-btn" onclick="uploadPhoto(${index}, 'evidencePhoto')">Upload</button>
+                            `}
+                        </div>
+                    </td>
+                    <td><input type="text" value="${obs.engineer}" onchange="updateObservation(${index}, 'engineer', this.value)"></td>
+                    <td><input type="text" value="${obs.location}" onchange="updateObservation(${index}, 'location', this.value)"></td>
+                    <td><textarea onchange="updateObservation(${index}, 'action', this.value)">${obs.action}</textarea></td>
+                    <td>
+                        <div class="photo-upload">
+                            ${obs.actionPhoto ? `
+                                <img src="${obs.actionPhoto}" class="photo-preview" onclick="viewPhoto('${obs.actionPhoto}')" alt="Action">
+                                <button class="remove-photo-btn" onclick="removePhoto(${index}, 'actionPhoto')">Remove</button>
+                            ` : `
+                                <button class="upload-btn" onclick="uploadPhoto(${index}, 'actionPhoto')">Upload</button>
+                            `}
+                        </div>
+                    </td>
+                    <td>
+                        <select onchange="updateObservation(${index}, 'severity', this.value)">
+                            <option value="Low" ${obs.severity === 'Low' ? 'selected' : ''}>Low</option>
+                            <option value="Moderate" ${obs.severity === 'Moderate' ? 'selected' : ''}>Moderate</option>
+                            <option value="High" ${obs.severity === 'High' ? 'selected' : ''}>High</option>
+                        </select>
+                    </td>
+                    <td><input type="date" value="${obs.targetDate}" onchange="updateObservation(${index}, 'targetDate', this.value)"></td>
+                    <td>
+                        <select onchange="updateObservation(${index}, 'status', this.value)">
+                            <option value="Open" ${obs.status === 'Open' ? 'selected' : ''}>Open</option>
+                            <option value="Closed" ${obs.status === 'Closed' ? 'selected' : ''}>Closed</option>
+                        </select>
+                    </td>
+                    <td><button class="delete-btn" onclick="deleteObservation(${index})">Delete</button></td>
+                `;
+            });
+            saveToLocalStorage();
+        }
+        
+        function addObservation() {
+            observations.push({
+                date: new Date().toISOString().split('T')[0],
+                observation: "",
+                evidencePhoto: "",
+                engineer: "",
+                location: "North campus Delhi university",
+                action: "",
+                actionPhoto: "",
+                severity: "Moderate",
+                targetDate: "",
+                status: "Open"
+            });
+            renderTable();
+        }
+        
+        function updateObservation(index, field, value) {
+            observations[index][field] = value;
+            saveToLocalStorage();
+        }
+        
+        function deleteObservation(index) {
+            if (confirm('Are you sure you want to delete this observation?')) {
+                observations.splice(index, 1);
+                renderTable();
+            }
+        }
+        
+        function uploadPhoto(index, field) {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = (event) => {
+                        observations[index][field] = event.target.result;
+                        renderTable();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+            input.click();
+        }
+        
+        function removePhoto(index, field) {
+            if (confirm('Remove this photo?')) {
+                observations[index][field] = "";
+                renderTable();
+            }
+        }
+        
+        function viewPhoto(photoUrl) {
+            const modal = document.getElementById('photoModal');
+            const modalImg = document.getElementById('modalImage');
+            modal.style.display = 'block';
+            modalImg.src = photoUrl;
+        }
+        
+        function closeModal() {
+            document.getElementById('photoModal').style.display = 'none';
+        }
+        
+        function uploadLogo() {
+            if (logoLocked) {
+                alert('Logo is locked. Unlock it first to change the logo.');
+                return;
+            }
+            document.getElementById('logoInput').click();
+        }
+        
+        document.getElementById('logoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    const logoImg = document.getElementById('logoImage');
+                    logoImg.src = event.target.result;
+                    logoImg.style.display = 'block';
+                    document.getElementById('logoPlaceholder').style.display = 'none';
+                    document.getElementById('removeLogoBtn').style.display = 'inline-block';
+                    
+                    // Save logo to localStorage
+                    localStorage.setItem('hseCompanyLogo', event.target.result);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+        
+        function removeLogo() {
+            if (logoLocked) {
+                alert('Logo is locked. Unlock it first to remove the logo.');
+                return;
+            }
+            if (confirm('Remove company logo?')) {
+                document.getElementById('logoImage').style.display = 'none';
+                document.getElementById('logoImage').src = '';
+                document.getElementById('logoPlaceholder').style.display = 'block';
+                document.getElementById('removeLogoBtn').style.display = 'none';
+                localStorage.removeItem('hseCompanyLogo');
+            }
+        }
+        
+        function toggleLogoLock() {
+            logoLocked = !logoLocked;
+            const lockBtn = document.getElementById('lockLogoBtn');
+            const uploadBtn = document.getElementById('uploadLogoBtn');
+            const lockIcon = document.getElementById('lockIcon');
+            
+            if (logoLocked) {
+                lockBtn.classList.add('locked');
+                lockIcon.textContent = '🔒';
+                uploadBtn.disabled = true;
+                uploadBtn.style.opacity = '0.5';
+                localStorage.setItem('hseLogoLocked', 'true');
+                alert('Logo is now locked and will persist across sessions.');
+            } else {
+                lockBtn.classList.remove('locked');
+                lockIcon.textContent = '🔓';
+                uploadBtn.disabled = false;
+                uploadBtn.style.opacity = '1';
+                localStorage.setItem('hseLogoLocked', 'false');
+                alert('Logo is now unlocked and can be changed.');
+            }
+        }
+        
+        function exportToExcel() {
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Prepare header information
+            const headerData = [
+                ['DAILY HSE OBSERVATION REPORT'],
+                [],
+                ['Site Name:', document.getElementById('siteName').value],
+                ['Report Date:', document.getElementById('reportDate').value],
+                ['Company Name:', document.getElementById('companyName').value],
+                [],
+                ['Date', 'Observation', 'Evidence Photo', 'Responsible Engineer', 'Location', 'Corrective Action', 'Action Photo', 'Severity', 'Target Date', 'Status']
+            ];
+            
+            // Prepare observation data
+            const observationData = observations.map(obs => [
+                obs.date,
+                obs.observation,
+                obs.evidencePhoto ? 'Photo Attached' : 'No Photo',
+                obs.engineer,
+                obs.location,
+                obs.action,
+                obs.actionPhoto ? 'Photo Attached' : 'No Photo',
+                obs.severity,
+                obs.targetDate,
+                obs.status
+            ]);
+            
+            // Add footer
+            const footerData = [
+                [],
+                [],
+                ['Reported by (HSE Officer):', document.getElementById('hseOfficer').value],
+                ['Position:', document.getElementById('position').value],
+                ['Date:', document.getElementById('signatureDate').value]
+            ];
+            
+            // Combine all data
+            const allData = [...headerData, ...observationData, ...footerData];
+            
+            // Create worksheet
+            const ws = XLSX.utils.aoa_to_sheet(allData);
+            
+            // Set column widths
+            ws['!cols'] = [
+                { wch: 12 },  // Date
+                { wch: 30 },  // Observation
+                { wch: 15 },  // Evidence Photo
+                { wch: 20 },  // Responsible Engineer
+                { wch: 25 },  // Location
+                { wch: 30 },  // Corrective Action
+                { wch: 15 },  // Action Photo
+                { wch: 12 },  // Severity
+                { wch: 12 },  // Target Date
+                { wch: 10 }   // Status
+            ];
+            
+            // Style the header row (row 7, which is index 6)
+            const headerRow = 6;
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let col = range.s.c; col <= range.e.c; col++) {
+                const cellAddress = XLSX.utils.encode_cell({ r: headerRow, c: col });
+                if (!ws[cellAddress]) continue;
+                ws[cellAddress].s = {
+                    font: { bold: true, color: { rgb: "FFFFFF" } },
+                    fill: { fgColor: { rgb: "34495E" } },
+                    alignment: { horizontal: "center", vertical: "center" }
+                };
+            }
+            
+            // Add worksheet to workbook
+            XLSX.utils.book_append_sheet(wb, ws, 'HSE Report');
+            
+            // Generate filename with date
+            const filename = `HSE_Report_${document.getElementById('reportDate').value || 'export'}.xlsx`;
+            
+            // Save file
+            XLSX.writeFile(wb, filename);
+        }
+        
+        function exportToPDF() {
+            // Hide buttons and edit controls temporarily
+            const controls = document.querySelector('.controls');
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            const uploadButtons = document.querySelectorAll('.upload-btn');
+            const removeButtons = document.querySelectorAll('.remove-photo-btn');
+            const logoControls = document.querySelector('.logo-controls');
+            
+            // Store original display values
+            const originalDisplays = {
+                controls: controls.style.display,
+                logoControls: logoControls.style.display
+            };
+            
+            // Hide elements
+            controls.style.display = 'none';
+            logoControls.style.display = 'none';
+            deleteButtons.forEach(btn => btn.style.display = 'none');
+            uploadButtons.forEach(btn => btn.style.display = 'none');
+            removeButtons.forEach(btn => btn.style.display = 'none');
+            
+            // Get the container element
+            const element = document.querySelector('.container');
+            
+            // PDF options for A4 portrait
+            const opt = {
+                margin: [10, 10, 10, 10],
+                filename: `HSE_Report_${document.getElementById('reportDate').value || 'export'}.pdf`,
+                image: { type: 'jpeg', quality: 0.95 },
+                html2canvas: { 
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    letterRendering: true
+                },
+                jsPDF: { 
+                    unit: 'mm', 
+                    format: 'a4', 
+                    orientation: 'portrait' 
+                },
+                pagebreak: { mode: ['avoid-all', 'css', 'legacy'] }
+            };
+            
+            // Generate PDF
+            html2pdf().set(opt).from(element).save().then(() => {
+                // Restore original display values
+                controls.style.display = originalDisplays.controls;
+                logoControls.style.display = originalDisplays.logoControls;
+                deleteButtons.forEach(btn => btn.style.display = '');
+                uploadButtons.forEach(btn => btn.style.display = '');
+                removeButtons.forEach(btn => btn.style.display = '');
+            });
+        }
+        
+        function exportToJSON() {
+            const data = {
+                siteName: document.getElementById('siteName').value,
+                reportDate: document.getElementById('reportDate').value,
+                companyName: document.getElementById('companyName').value,
+                hseOfficer: document.getElementById('hseOfficer').value,
+                position: document.getElementById('position').value,
+                signatureDate: document.getElementById('signatureDate').value,
+                observations: observations
+            };
+            
+            const json = JSON.stringify(data, null, 2);
+            const blob = new Blob([json], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `HSE_Report_${data.reportDate || 'export'}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+        
+        function importFromJSON() {
+            document.getElementById('fileInput').click();
+        }
+        
+        document.getElementById('fileInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = JSON.parse(e.target.result);
+                        document.getElementById('siteName').value = data.siteName || '';
+                        document.getElementById('reportDate').value = data.reportDate || '';
+                        document.getElementById('companyName').value = data.companyName || '';
+                        document.getElementById('hseOfficer').value = data.hseOfficer || '';
+                        document.getElementById('position').value = data.position || '';
+                        document.getElementById('signatureDate').value = data.signatureDate || '';
+                        observations = data.observations || [];
+                        renderTable();
+                        alert('Data imported successfully!');
+                    } catch (error) {
+                        alert('Error importing file. Please check the file format.');
+                    }
+                };
+                reader.readAsText(file);
+            }
+        });
+        
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all observation data? This will not affect the locked logo.')) {
+                observations = [];
+                document.getElementById('reportDate').value = new Date().toISOString().split('T')[0];
+                document.getElementById('signatureDate').value = new Date().toISOString().split('T')[0];
+                renderTable();
+                alert('All observation data cleared!');
+            }
+        }
+        
+        // Auto-save when header fields change
+        ['siteName', 'reportDate', 'companyName', 'hseOfficer', 'position', 'signatureDate'].forEach(id => {
+            document.getElementById(id).addEventListener('change', saveToLocalStorage);
+        });
+        
+        // Set today's date by default
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('reportDate').value = today;
+        document.getElementById('signatureDate').value = today;
+        
+        // Load data on page load
+        loadFromLocalStorage();
+        
+        // Initial render
+        renderTable();
+    </script>
+</body>
+</html>
